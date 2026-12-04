@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function hasRoleSession() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/roleSessions/$(request.auth.uid));
+    }
+
+    function getCallerRole() {
+      return get(/databases/$(database)/documents/roleSessions/$(request.auth.uid)).data.role;
+    }
+
+    function isValidSignature(sig) {
+      return sig == null || (
+        sig is map
+        && sig.keys().hasAll(['signedBy', 'signerName', 'role', 'signedAt', 'verificationCode'])
+        && sig.keys().hasOnly(['signedBy', 'signerName', 'role', 'signedAt', 'verificationCode', 'signatureDataUrl', 'note'])
+        && sig.signedBy is string && sig.signedBy.size() >= 1 && sig.signedBy.size() <= 64
+        && sig.signerName is string && sig.signerName.size() >= 1 && sig.signerName.size() <= 80
+        && sig.role == 'pimpinan'
+        && sig.signedAt is string && sig.signedAt.size() >= 10 && sig.signedAt.size() <= 40
+        && sig.verificationCode is string && sig.verificationCode.size() >= 4 && sig.verificationCode.size() <= 64
+        && (!('signatureDataUrl' in sig) || sig.signatureDataUrl == null || (sig.signatureDataUrl is string && sig.signatureDataUrl.size() <= 180000))
+        && (!('note' in sig) || sig.note == null || (sig.note is string && sig.note.size() <= 300))
+      );
+    }
+
+    function isValidLetter(data) {
+      return data.keys().hasAll([
+        'id',
+        'sharedWorkspace',
+        'jenis',
+        'nomorSurat',
+        'tanggalSurat',
+        'tanggalDiterima',
+        'asalTujuan',
+        'perihal',
+        'klasifikasi',
+        'sifat',
+        'disposisi',
+        'tujuanDisposisi',
+        'statusProses',
+        'tahunMulai',
+        'masaRetensiTahun',
+        'tahunMusnah',
+        'nasibAkhir',
+        'statusArsip',
+        'catatanArsiparis',
+        'hasFile',
+        'chunkCount',
+        'createdBy',
+        'updatedBy',
+        'authorUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'sharedWorkspace',
+        'jenis',
+        'nomorSurat',
+        'tanggalSurat',
+        'tanggalDiterima',
+        'asalTujuan',
+        'perihal',
+        'klasifikasi',
+        'sifat',
+        'isiSurat',
+        'disposisi',
+        'tujuanDisposisi',
+        'prioritasDisposisi',
+        'batasWaktuDisposisi',
+        'disposisiDiterimaAt',
+        'catatanPengolah',
+        'catatanPenyelesaian',
+        'revisionNote',
+        'approvalNote',
+        'signature',
+        'statusProses',
+        'tahunMulai',
+        'masaRetensiTahun',
+        'tahunMusnah',
+        'nasibAkhir',
+        'statusArsip',
+        'catatanArsiparis',
+        'lokasiPenyimpanan',
+        'kategoriArsip',
+        'tanggalUsulanPemusnahan',
+        'fileName',
+        'mimeType',
+        'fileSize',
+        'hasFile',
+        'chunkCount',
+        'createdBy',
+        'updatedBy',
+        'authorUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string && isValidId(data.id)
+      && data.sharedWorkspace == 'arsiphub-main'
+      && data.jenis in ['masuk', 'keluar']
+      && data.nomorSurat is string && data.nomorSurat.size() >= 1 && data.nomorSurat.size() <= 120
+      && data.tanggalSurat is string && data.tanggalSurat.size() >= 4 && data.tanggalSurat.size() <= 20
+      && data.tanggalDiterima is string && data.tanggalDiterima.size() >= 4 && data.tanggalDiterima.size() <= 20
+      && data.asalTujuan is string && data.asalTujuan.size() >= 1 && data.asalTujuan.size() <= 160
+      && data.perihal is string && data.perihal.size() >= 1 && data.perihal.size() <= 300
+      && data.klasifikasi is string && data.klasifikasi.size() >= 1 && data.klasifikasi.size() <= 120
+      && data.sifat in ['Biasa', 'Penting', 'Segera', 'Rahasia']
+      && (!('isiSurat' in data) || data.isiSurat == null || (data.isiSurat is string && data.isiSurat.size() <= 4000))
+      && data.disposisi is string && data.disposisi.size() <= 600
+      && data.tujuanDisposisi is string && data.tujuanDisposisi.size() <= 120
+      && (!('prioritasDisposisi' in data) || data.prioritasDisposisi in ['Normal', 'Tinggi', 'Mendesak'])
+      && (!('batasWaktuDisposisi' in data) || data.batasWaktuDisposisi == null || (data.batasWaktuDisposisi is string && data.batasWaktuDisposisi.size() <= 20))
+      && (!('disposisiDiterimaAt' in data) || data.disposisiDiterimaAt == null || (data.disposisiDiterimaAt is string && data.disposisiDiterimaAt.size() <= 40))
+      && (!('catatanPengolah' in data) || data.catatanPengolah == null || (data.catatanPengolah is string && data.catatanPengolah.size() <= 600))
+      && (!('catatanPenyelesaian' in data) || data.catatanPenyelesaian == null || (data.catatanPenyelesaian is string && data.catatanPenyelesaian.size() <= 600))
+      && (!('revisionNote' in data) || data.revisionNote == null || (data.revisionNote is string && data.revisionNote.size() <= 600))
+      && (!('approvalNote' in data) || data.approvalNote == null || (data.approvalNote is string && data.approvalNote.size() <= 600))
+      && (!('signature' in data) || isValidSignature(data.signature))
+      && data.statusProses in [
+        'Draft',
+        'Menunggu Pemeriksaan Pimpinan',
+        'Perlu Revisi',
+        'Disetujui Pimpinan',
+        'Menunggu Disposisi',
+        'Menunggu Persetujuan Pengolah',
+        'Sedang Diproses Pengolah',
+        'Selesai Diproses',
+        'Menunggu Pengelolaan Arsip',
+        'Dalam Pengelolaan Arsip',
+        'Dalam Masa Retensi',
+        'Jadwal Usulan Pemusnahan',
+        'Selesai Diarsipkan',
+        'Sedang Diproses',
+        'Selesai',
+        'Diarsipkan'
+      ]
+      && data.tahunMulai is int && data.tahunMulai >= 1970 && data.tahunMulai <= 2150
+      && data.masaRetensiTahun is int && data.masaRetensiTahun >= 0 && data.masaRetensiTahun <= 100
+      && data.tahunMusnah is int && data.tahunMusnah >= 1970 && data.tahunMusnah <= 2200
+      && data.nasibAkhir in ['Musnah', 'Permanen', 'Dinilai Kembali']
+      && data.statusArsip in ['Aktif', 'Inaktif', 'Siap Dimusnahkan', 'Diperbaiki', 'Dimusnahkan']
+      && data.catatanArsiparis is string && data.catatanArsiparis.size() <= 600
+      && (!('lokasiPenyimpanan' in data) || data.lokasiPenyimpanan == null || (data.lokasiPenyimpanan is string && data.lokasiPenyimpanan.size() <= 160))
+      && (!('kategoriArsip' in data) || data.kategoriArsip == null || (data.kategoriArsip is string && data.kategoriArsip.size() <= 120))
+      && (!('tanggalUsulanPemusnahan' in data) || data.tanggalUsulanPemusnahan == null || (data.tanggalUsulanPemusnahan is string && data.tanggalUsulanPemusnahan.size() <= 20))
+      && (!('fileName' in data) || data.fileName == null || (data.fileName is string && data.fileName.size() <= 180))
+      && (!('mimeType' in data) || data.mimeType == null || (data.mimeType is string && data.mimeType.size() <= 120))
+      && (!('fileSize' in data) || data.fileSize == null || (data.fileSize is int && data.fileSize >= 0 && data.fileSize <= 10485760))
+      && data.hasFile is bool
+      && data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 20
+      && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 64
+      && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 64
+      && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidChunk(data) {
+      return data.keys().hasAll(['index', 'data', 'sharedWorkspace', 'authorUid'])
+        && data.keys().hasOnly(['index', 'data', 'sharedWorkspace', 'authorUid'])
+        && data.index is int && data.index >= 0 && data.index < 20
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 650000
+        && data.sharedWorkspace == 'arsiphub-main'
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128;
+    }
+
+    function isSekretarisDraftAction() {
+      return getCallerRole() == 'sekretaris'
+        && existing().statusProses in ['Draft', 'Perlu Revisi']
+        && incoming().statusProses in ['Draft', 'Perlu Revisi', 'Menunggu Pemeriksaan Pimpinan']
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'jenis',
+          'nomorSurat',
+          'tanggalSurat',
+          'tanggalDiterima',
+          'asalTujuan',
+          'perihal',
+          'klasifikasi',
+          'sifat',
+          'isiSurat',
+          'statusProses',
+          'fileName',
+          'mimeType',
+          'fileSize',
+          'hasFile',
+          'chunkCount',
+          'updatedBy',
+          'updatedAt'
+        ]);
+    }
+
+    function isPimpinanAction() {
+      return getCallerRole() == 'pimpinan'
+        && existing().statusProses in ['Menunggu Pemeriksaan Pimpinan', 'Menunggu Disposisi', 'Disetujui Pimpinan']
+        && incoming().statusProses in ['Perlu Revisi', 'Disetujui Pimpinan', 'Menunggu Persetujuan Pengolah']
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'statusProses',
+          'revisionNote',
+          'approvalNote',
+          'signature',
+          'disposisi',
+          'tujuanDisposisi',
+          'prioritasDisposisi',
+          'batasWaktuDisposisi',
+          'updatedBy',
+          'updatedAt'
+        ]);
+    }
+
+    function isPengolahAction() {
+      return getCallerRole() == 'pengolah'
+        && (
+          existing().statusProses in ['Menunggu Persetujuan Pengolah', 'Sedang Diproses Pengolah', 'Selesai Diproses', 'Sedang Diproses']
+          || (existing().statusProses == 'Menunggu Disposisi' && existing().tujuanDisposisi.matches('.*[Pp]engolah.*'))
+        )
+        && incoming().statusProses in ['Sedang Diproses Pengolah', 'Selesai Diproses', 'Menunggu Pengelolaan Arsip']
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'statusProses',
+          'disposisiDiterimaAt',
+          'catatanPengolah',
+          'catatanPenyelesaian',
+          'updatedBy',
+          'updatedAt'
+        ]);
+    }
+
+    function isArsiparisAction() {
+      return getCallerRole() == 'arsiparis'
+        && existing().statusProses in [
+          'Menunggu Pengelolaan Arsip',
+          'Dalam Pengelolaan Arsip',
+          'Dalam Masa Retensi',
+          'Jadwal Usulan Pemusnahan',
+          'Selesai Diarsipkan',
+          'Selesai Diproses',
+          'Selesai',
+          'Diarsipkan'
+        ]
+        && incoming().statusProses in [
+          'Dalam Pengelolaan Arsip',
+          'Dalam Masa Retensi',
+          'Jadwal Usulan Pemusnahan',
+          'Selesai Diarsipkan'
+        ]
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'klasifikasi',
+          'kategoriArsip',
+          'lokasiPenyimpanan',
+          'tahunMulai',
+          'masaRetensiTahun',
+          'tahunMusnah',
+          'nasibAkhir',
+          'statusArsip',
+          'statusProses',
+          'tanggalUsulanPemusnahan',
+          'catatanArsiparis',
+          'fileName',
+          'mimeType',
+          'fileSize',
+          'hasFile',
+          'chunkCount',
+          'updatedBy',
+          'updatedAt'
+        ]);
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /roleSessions/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && incoming().keys().hasAll(['uid', 'role', 'username', 'displayName', 'sharedWorkspace', 'verifiedAt'])
+        && incoming().keys().hasOnly(['uid', 'role', 'username', 'displayName', 'sharedWorkspace', 'verifiedAt'])
+        && incoming().uid == request.auth.uid
+        && incoming().role in ['sekretaris', 'pimpinan', 'pengolah', 'arsiparis']
+        && incoming().username == incoming().role + '1'
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 80
+        && incoming().sharedWorkspace == 'arsiphub-main'
+        && incoming().verifiedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /letters/{letterId} {
+      allow get: if isSignedIn() && isValidId(letterId) && existing().sharedWorkspace == 'arsiphub-main';
+      allow list: if isSignedIn() && existing().sharedWorkspace == 'arsiphub-main';
+
+      allow create: if hasRoleSession()
+        && isValidId(letterId)
+        && isValidLetter(incoming())
+        && incoming().id == letterId
+        && (
+          (getCallerRole() == 'sekretaris' && incoming().statusProses in ['Draft', 'Menunggu Pemeriksaan Pimpinan'])
+          || (letterId.matches('^ltr-db-[0-9]{3}$') && !exists(/databases/$(database)/documents/letters/$(letterId)))
+        )
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if hasRoleSession()
+        && isValidId(letterId)
+        && isValidLetter(incoming())
+        && incoming().id == existing().id
+        && incoming().sharedWorkspace == existing().sharedWorkspace
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isSekretarisDraftAction()
+          || isPimpinanAction()
+          || isPengolahAction()
+          || isArsiparisAction()
+        );
+
+      allow delete: if hasRoleSession()
+        && getCallerRole() == 'sekretaris'
+        && isValidId(letterId)
+        && existing().sharedWorkspace == 'arsiphub-main'
+        && existing().statusProses in ['Draft', 'Perlu Revisi'];
+
+      match /chunks/{chunkId} {
+        allow get: if isSignedIn()
+          && isValidId(letterId)
+          && isValidId(chunkId)
+          && existing().sharedWorkspace == 'arsiphub-main'
+          && exists(/databases/$(database)/documents/letters/$(letterId));
+
+        allow list: if isSignedIn() && existing().sharedWorkspace == 'arsiphub-main';
+
+        allow create: if hasRoleSession()
+          && getCallerRole() in ['sekretaris', 'arsiparis']
+          && isValidId(letterId)
+          && isValidId(chunkId)
+          && isValidChunk(incoming())
+          && incoming().authorUid == request.auth.uid
+          && exists(/databases/$(database)/documents/letters/$(letterId));
+
+        allow update: if false;
+
+        allow delete: if hasRoleSession()
+          && getCallerRole() in ['sekretaris', 'arsiparis']
+          && isValidId(letterId)
+          && isValidId(chunkId)
+          && existing().sharedWorkspace == 'arsiphub-main';
+      }
+    }
+
+    function isValidRoleAccount(data) {
+      return data.keys().hasAll([
+        'username',
+        'role',
+        'roleLabel',
+        'displayName',
+        'unit',
+        'passwordSalt',
+        'passwordHash',
+        'hasCustomPassword',
+        'sharedWorkspace',
+        'authorUid',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'username',
+        'role',
+        'roleLabel',
+        'displayName',
+        'unit',
+        'passwordSalt',
+        'passwordHash',
+        'hasCustomPassword',
+        'sharedWorkspace',
+        'authorUid',
+        'updatedAt'
+      ])
+      && data.username in ['sekretaris1', 'pimpinan1', 'pengolah1', 'arsiparis1']
+      && data.role in ['sekretaris', 'pimpinan', 'pengolah', 'arsiparis']
+      && data.roleLabel is string && data.roleLabel.size() >= 1 && data.roleLabel.size() <= 40
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+      && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 60
+      && data.passwordSalt is string && data.passwordSalt.size() >= 16 && data.passwordSalt.size() <= 128
+      && data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 256
+      && data.hasCustomPassword is bool
+      && data.sharedWorkspace == 'arsiphub-main'
+      && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+      && data.updatedAt is timestamp;
+    }
+
+    match /roleAccounts/{accountId} {
+      allow get: if isSignedIn() && isValidId(accountId) && existing().sharedWorkspace == 'arsiphub-main';
+      allow list: if isSignedIn() && existing().sharedWorkspace == 'arsiphub-main';
+
+      allow create: if hasRoleSession()
+        && (getCallerRole() in ['sekretaris', 'arsiparis'] || incoming().role == getCallerRole())
+        && isValidId(accountId)
+        && isValidRoleAccount(incoming())
+        && incoming().username == accountId
+        && incoming().authorUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if hasRoleSession()
+        && (getCallerRole() in ['sekretaris', 'arsiparis'] || existing().role == getCallerRole())
+        && isValidId(accountId)
+        && isValidRoleAccount(incoming())
+        && incoming().username == existing().username
+        && incoming().role == existing().role
+        && incoming().roleLabel == existing().roleLabel
+        && incoming().displayName == existing().displayName
+        && incoming().unit == existing().unit
+        && incoming().sharedWorkspace == existing().sharedWorkspace
+        && incoming().authorUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'passwordSalt',
+          'passwordHash',
+          'hasCustomPassword',
+          'authorUid',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /activities/{activityId} {
+      allow get: if isSignedIn() && isValidId(activityId) && existing().sharedWorkspace == 'arsiphub-main';
+      allow list: if isSignedIn() && existing().sharedWorkspace == 'arsiphub-main';
+
+      allow create: if hasRoleSession()
+        && isValidId(activityId)
+        && incoming().keys().hasAll([
+          'id', 'letterId', 'nomorSurat', 'actorUsername', 'actorName', 'actorRole',
+          'actionType', 'actionLabel', 'statusBefore', 'statusAfter', 'note',
+          'sharedWorkspace', 'authorUid', 'timestamp'
+        ])
+        && incoming().keys().hasOnly([
+          'id', 'letterId', 'nomorSurat', 'actorUsername', 'actorName', 'actorRole',
+          'actionType', 'actionLabel', 'statusBefore', 'statusAfter', 'note',
+          'sharedWorkspace', 'authorUid', 'timestamp'
+        ])
+        && incoming().id == activityId
+        && incoming().actorRole == getCallerRole()
+        && incoming().sharedWorkspace == 'arsiphub-main'
+        && incoming().authorUid == request.auth.uid
+        && incoming().note is string && incoming().note.size() <= 600
+        && incoming().timestamp == request.time;
+
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && existing().sharedWorkspace == 'arsiphub-main';
+      allow list: if isSignedIn() && existing().sharedWorkspace == 'arsiphub-main';
+
+      allow create: if hasRoleSession()
+        && isValidId(notificationId)
+        && incoming().keys().hasAll([
+          'id', 'letterId', 'nomorSurat', 'perihal', 'targetRole', 'title',
+          'message', 'actionType', 'actorName', 'actorRole', 'readByRoles',
+          'sharedWorkspace', 'authorUid', 'createdAt'
+        ])
+        && incoming().keys().hasOnly([
+          'id', 'letterId', 'nomorSurat', 'perihal', 'targetRole', 'title',
+          'message', 'actionType', 'actorName', 'actorRole', 'readByRoles',
+          'sharedWorkspace', 'authorUid', 'createdAt'
+        ])
+        && incoming().id == notificationId
+        && incoming().targetRole in ['sekretaris', 'pimpinan', 'pengolah', 'arsiparis']
+        && incoming().actorRole == getCallerRole()
+        && incoming().readByRoles is list && incoming().readByRoles.size() <= 4
+        && incoming().sharedWorkspace == 'arsiphub-main'
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if hasRoleSession()
+        && isValidId(notificationId)
+        && existing().sharedWorkspace == 'arsiphub-main'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['readByRoles'])
+        && incoming().readByRoles is list
+        && incoming().readByRoles.size() <= 4;
+
+      allow delete: if false;
+    }
+  }
+}

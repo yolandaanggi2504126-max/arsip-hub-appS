@@ -1,0 +1,568 @@
+{
+  "entities": {
+    "Letter": {
+      "title": "Letter",
+      "description": "Institutional incoming or outgoing mail record with RBAC workflow status, digital signature, disposition, and retention schedule.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "jenis": {
+          "type": "string",
+          "enum": ["masuk", "keluar"]
+        },
+        "nomorSurat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tanggalSurat": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "tanggalDiterima": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "asalTujuan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "perihal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "klasifikasi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sifat": {
+          "type": "string",
+          "enum": ["Biasa", "Penting", "Segera", "Rahasia"]
+        },
+        "isiSurat": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "disposisi": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "tujuanDisposisi": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "prioritasDisposisi": {
+          "type": "string",
+          "enum": ["Normal", "Tinggi", "Mendesak"]
+        },
+        "batasWaktuDisposisi": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "disposisiDiterimaAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "catatanPengolah": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "catatanPenyelesaian": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "revisionNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "approvalNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "signature": {
+          "type": "object",
+          "description": "Optional Pimpinan digital signature verification payload."
+        },
+        "statusProses": {
+          "type": "string",
+          "enum": [
+            "Draft",
+            "Menunggu Pemeriksaan Pimpinan",
+            "Perlu Revisi",
+            "Disetujui Pimpinan",
+            "Menunggu Disposisi",
+            "Menunggu Persetujuan Pengolah",
+            "Sedang Diproses Pengolah",
+            "Selesai Diproses",
+            "Menunggu Pengelolaan Arsip",
+            "Dalam Pengelolaan Arsip",
+            "Dalam Masa Retensi",
+            "Jadwal Usulan Pemusnahan",
+            "Selesai Diarsipkan",
+            "Sedang Diproses",
+            "Selesai",
+            "Diarsipkan"
+          ]
+        },
+        "tahunMulai": {
+          "type": "integer"
+        },
+        "masaRetensiTahun": {
+          "type": "integer"
+        },
+        "tahunMusnah": {
+          "type": "integer"
+        },
+        "nasibAkhir": {
+          "type": "string",
+          "enum": ["Musnah", "Permanen", "Dinilai Kembali"]
+        },
+        "statusArsip": {
+          "type": "string",
+          "enum": ["Aktif", "Inaktif", "Siap Dimusnahkan", "Diperbaiki", "Dimusnahkan"]
+        },
+        "catatanArsiparis": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "lokasiPenyimpanan": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "kategoriArsip": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tanggalUsulanPemusnahan": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "fileSize": {
+          "type": "integer"
+        },
+        "hasFile": {
+          "type": "boolean"
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sharedWorkspace",
+        "jenis",
+        "nomorSurat",
+        "tanggalSurat",
+        "tanggalDiterima",
+        "asalTujuan",
+        "perihal",
+        "klasifikasi",
+        "sifat",
+        "disposisi",
+        "tujuanDisposisi",
+        "statusProses",
+        "tahunMulai",
+        "masaRetensiTahun",
+        "tahunMusnah",
+        "nasibAkhir",
+        "statusArsip",
+        "catatanArsiparis",
+        "hasFile",
+        "chunkCount",
+        "createdBy",
+        "updatedBy",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FileChunk": {
+      "title": "FileChunk",
+      "description": "Base64 encoded binary chunk belonging to a parent letter attachment.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 650000
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["index", "data", "sharedWorkspace", "authorUid"]
+    },
+    "RoleAccount": {
+      "title": "RoleAccount",
+      "description": "Salted role credential metadata synchronized for standalone static deployments.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "enum": ["sekretaris1", "pimpinan1", "pengolah1", "arsiparis1"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["sekretaris", "pimpinan", "pengolah", "arsiparis"]
+        },
+        "roleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "passwordSalt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "hasCustomPassword": {
+          "type": "boolean"
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "username",
+        "role",
+        "roleLabel",
+        "displayName",
+        "unit",
+        "passwordSalt",
+        "passwordHash",
+        "hasCustomPassword",
+        "sharedWorkspace",
+        "authorUid",
+        "updatedAt"
+      ]
+    },
+    "RoleSession": {
+      "title": "RoleSession",
+      "description": "Active authenticated user role binding per Firebase UID for RBAC rules.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["sekretaris", "pimpinan", "pengolah", "arsiparis"]
+        },
+        "username": {
+          "type": "string",
+          "enum": ["sekretaris1", "pimpinan1", "pengolah1", "arsiparis1"]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "username", "displayName", "sharedWorkspace", "verifiedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable audit log entry for every workflow transition across Sekretaris, Pimpinan, Pengolah, and Arsiparis.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "letterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomorSurat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["sekretaris", "pimpinan", "pengolah", "arsiparis"]
+        },
+        "actionType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "actionLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "statusBefore": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "statusAfter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "letterId",
+        "nomorSurat",
+        "actorUsername",
+        "actorName",
+        "actorRole",
+        "actionType",
+        "actionLabel",
+        "statusBefore",
+        "statusAfter",
+        "note",
+        "sharedWorkspace",
+        "authorUid",
+        "timestamp"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Role-targeted real-time workflow notification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "letterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomorSurat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "perihal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "targetRole": {
+          "type": "string",
+          "enum": ["sekretaris", "pimpinan", "pengolah", "arsiparis"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "actionType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["sekretaris", "pimpinan", "pengolah", "arsiparis"]
+        },
+        "readByRoles": {
+          "type": "string",
+          "description": "Bounded array (<= 4 roles) that marked this notification as read."
+        },
+        "sharedWorkspace": {
+          "type": "string",
+          "enum": ["arsiphub-main"]
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "letterId",
+        "nomorSurat",
+        "perihal",
+        "targetRole",
+        "title",
+        "message",
+        "actionType",
+        "actorName",
+        "actorRole",
+        "readByRoles",
+        "sharedWorkspace",
+        "authorUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/letters/{letterId}": {
+      "schema": {
+        "$ref": "#/entities/Letter"
+      },
+      "description": "Institutional incoming and outgoing mail records synchronized across devices."
+    },
+    "/letters/{letterId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/FileChunk"
+      },
+      "description": "Attachment binary chunks under each letter document."
+    },
+    "/roleAccounts/{accountId}": {
+      "schema": {
+        "$ref": "#/entities/RoleAccount"
+      },
+      "description": "Salted role account password hashes for static hosting deployments."
+    },
+    "/roleSessions/{uid}": {
+      "schema": {
+        "$ref": "#/entities/RoleSession"
+      },
+      "description": "Authenticated user role bindings used by security rules to enforce RBAC."
+    },
+    "/activities/{activityId}": {
+      "schema": {
+        "$ref": "#/entities/ActivityLog"
+      },
+      "description": "Append-only audit trail of all letter workflow transitions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/Notification"
+      },
+      "description": "Real-time workflow notifications targeted to specific roles."
+    }
+  }
+}
